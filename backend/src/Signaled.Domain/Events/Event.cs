@@ -32,16 +32,20 @@ public sealed class Event
 
     public EventStatus Status { get; private set; }
 
-    // Private constructor prevents other classes from calling new Event() directly (they can't instantiate an object instance of the Event class directly, they must use the CreateDraft func instead).
-    private Event()
+   
+    private Event(Guid id, Guid? createdByUserId, string eventNumber, DateTimeOffset createdAt)
     {
-        
+        Id = id;
+        EventNumber = eventNumber;
+        CreatedByUserId = createdByUserId;
+        CreatedAt = createdAt;
+        Status = EventStatus.Draft;
     }
 
-    // This is a factory method (CreateDraft) because it creates an object inside and returns it.
+
     public static Event CreateDraft (Guid createdByUserId, string eventNumber, DateTimeOffset createdAt)
     {
-        if (createdByUserId == Guid.Empty) // .Empty is an ALL-ZERO GUID, so we reject it.
+        if (createdByUserId == Guid.Empty)
         {
             throw new ArgumentException(
                 "A creator is required.",
@@ -57,14 +61,10 @@ public sealed class Event
             );
         }
 
-        return new Event
-        {
-            Id = Guid.NewGuid(),
-            EventNumber = eventNumber.Trim(),
-            CreatedByUserId = createdByUserId,
-            CreatedAt = createdAt.ToUniversalTime(),
-            Status = EventStatus.Draft
-        };
+        Guid id = Guid.NewGuid();
+
+        return new Event(id, createdByUserId, eventNumber.Trim(), createdAt.ToUniversalTime());
+        
     }
     
 
